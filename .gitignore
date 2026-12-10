@@ -1,0 +1,33 @@
+# Android / AOSP build outputs
+/out/
+/.cache/
+/ccache/
+/repo/
+*.img
+*.img sparse
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Local proprietary or device-specific material
+/vendor/
+proprietary/
+firmware/
+backups/
+EFS*
+*.win
+*.win.md5
+*.ab
+
+# Local environment and secrets
+.env
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
