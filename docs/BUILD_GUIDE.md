@@ -83,3 +83,32 @@ A build is not considered ready merely because compilation succeeds.
 ## 6. Current decision
 
 Do not flash the upstream build or an unverified T560 Lite OS build. Open upstream reports about APK installation, partition mounting and battery behavior remain release blockers. This guide must be updated after a build host and exact source revision have been validated.
+
+## 7. Cloud build host sizing (planning)
+
+The user's local Windows PC has limited resources, so the intended build host is a remote Linux x86_64 VM. The user's local 100–250 GB free space is not the build-volume requirement: the checkout, output and cache must fit on the cloud VM's attached persistent disk.
+
+For modern Android/LineageOS builds, the published AOSP requirements specify at least 64 GB RAM and 400 GB free disk for checkout plus build output. LineageOS device build guidance for recent releases likewise recommends 64 GB RAM and around 400 GB storage for current Android generations. These are general platform baselines; the exact upstream gtelwifi branch may need less or more and must be measured.
+
+**Recommended initial cloud shape for planning (not yet provisioned):**
+
+- Architecture: x86_64 / AMD64 (not ARM VM).
+- OS: Ubuntu 22.04 LTS or another release explicitly validated against the upstream build scripts.
+- CPU: 16–32 vCPUs for a practical build host.
+- RAM: 64 GB.
+- Persistent SSD/NVMe volume: at least 500 GB to leave room beyond the 400 GB baseline.
+- Separate persistent storage or object storage for final artifacts and logs.
+- SSH access with key-based authentication.
+
+A smaller VM can be used for source inspection and dependency experiments, but should not be treated as a reliable full-build machine. Avoid starting a full source sync until the VM's attached disk is confirmed to have enough free space.
+
+## 8. Cost controls before provisioning
+
+- Choose an hourly-billed VM if the provider supports it.
+- Stop or terminate compute when not building; check whether attached disks continue to incur charges.
+- Set a billing budget/alert before provisioning.
+- Avoid GPU instances: this Android build is a CPU/RAM/storage workload, not a GPU workload.
+- Do not enable automatic snapshots of private EFS or personal backup files.
+- Do not store private firmware or EFS on a shared/public bucket.
+
+Do not provision a VM until the user confirms the cloud provider and an acceptable spending limit.
