@@ -79,3 +79,28 @@ T560 Lite OS will not run an installer, write a partition, or recommend flashing
 3. Review the GNSS and camera integration instructions while keeping proprietary files local.
 4. Define a reproducible build host and storage requirements.
 5. Establish a non-destructive test plan and a verified restore procedure.
+
+## Read-only installer source inspection
+
+Files inspected on the reviewed `lineageos` branch:
+
+- `lineageos/installer/update-binary.c`
+- `lineageos/installer/mkzip.py`
+- `lineageos/scripts/mkflash.sh`
+- `lineageos/scripts/flash-system.sh`
+
+Important findings from source inspection (not execution):
+
+- `update-binary.c` carries an **Apache-2.0** SPDX identifier. This is a concrete example of why the repository's root GPL-2.0-only notice must not be applied indiscriminately to every file.
+- The TWRP ZIP installer writes `boot.img` to the GPT partition named `KERNEL` and the Android sparse `system.img` to `SYSTEM`.
+- The code checks the KERNEL partition against 16 MiB and checks SYSTEM against the size constant encoded in the installer. It locates partitions by GPT PARTNAME.
+- The KERNEL write is read back and compared. The inspected SYSTEM sparse-write path calls `fsync`, but does not perform the same full-image read-back comparison in this installer.
+- An `-install.zip` contains a `wipe` marker. The installer then attempts to clear HIDDEN (metadata) and userdata; it releases mounts first and can request a manual Format Data if those partitions cannot be safely cleared.
+- An `-update.zip` does not contain the wipe marker and reports that data is kept. Both package types still write KERNEL and SYSTEM.
+- The separate `flash-system.sh` is a different path and has its own preconditions and destructive modes. It must not be confused with the TWRP ZIP flow.
+
+## Recovery compatibility concern
+
+The user's current recovery is TWRP 3.0.2-0. The upstream branch documents a separately built TWRP 3.7.1 for this device. The static updater was written to work around a recovery shell problem, but this does not prove that the upstream ZIP is compatible with the user's currently installed TWRP build. Compatibility remains unverified.
+
+**Decision remains unchanged:** do not run the installer, do not flash the upstream ZIP, and do not wipe or format any partition. First audit the full installer and image-generation path, confirm the exact GPT layout, and establish a tested restoration route.
