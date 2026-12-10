@@ -24,7 +24,7 @@ A community-oriented development project for a lightweight Android-based operati
 | CPU architecture | 32-bit ARM (ARMv7) |
 | GPU | Mali-400 MP2 |
 
-Hardware details and support status are documented in [docs/HARDWARE.md](docs/HARDWARE.md). See also the [upstream technical and license review](docs/UPSTREAM_REVIEW.md) and the [preliminary build guide](docs/BUILD_GUIDE.md).
+Hardware details and support status are documented in [docs/HARDWARE.md](docs/HARDWARE.md). See also the [upstream technical and license review](docs/UPSTREAM_REVIEW.md), the [device tree audit](docs/DEVICE_TREE_AUDIT.md) and the [preliminary build guide](docs/BUILD_GUIDE.md).
 
 ## Development roadmap
 
